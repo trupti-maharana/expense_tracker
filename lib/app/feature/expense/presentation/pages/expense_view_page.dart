@@ -17,13 +17,6 @@ class ExpenseViewPage extends StatefulWidget {
 
 class _ExpenseViewPageState extends State<ExpenseViewPage> {
   @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    context.read<ExpenseBloc>().add(LoadExpense());
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(

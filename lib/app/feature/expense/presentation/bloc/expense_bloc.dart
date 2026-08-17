@@ -24,7 +24,18 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
     emit(state.copyWith(status: ExpenseStatus.loading));
     try {
       final result = await expenseRepository.getExpenses();
-      emit(state.copyWith(status: ExpenseStatus.loaded, expenses: result));
+      final totalAmount = _calculateTotalAmount(result);
+      final totalExpenseCount = _calculateTotalExpenseCount(result);
+      final categoryTotals = _calculateCategoryTotals(result);
+      emit(
+        state.copyWith(
+          status: ExpenseStatus.loaded,
+          expenses: result,
+          totalAmount: totalAmount,
+          totalExpenseCount: totalExpenseCount,
+          categoryTotals: categoryTotals,
+        ),
+      );
     } catch (e) {
       emit(
         state.copyWith(status: ExpenseStatus.error, errorMessage: e.toString()),
@@ -40,7 +51,18 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
     try {
       await expenseRepository.addExpense(event.expense);
       final expenses = await expenseRepository.getExpenses();
-      emit(state.copyWith(status: ExpenseStatus.loaded, expenses: expenses));
+      final totalAmount = _calculateTotalAmount(expenses);
+      final totalExpenseCount = _calculateTotalExpenseCount(expenses);
+      final categoryTotals = _calculateCategoryTotals(expenses);
+      emit(
+        state.copyWith(
+          status: ExpenseStatus.loaded,
+          expenses: expenses,
+          totalAmount: totalAmount,
+          totalExpenseCount: totalExpenseCount,
+          categoryTotals: categoryTotals,
+        ),
+      );
     } catch (e) {
       emit(
         state.copyWith(status: ExpenseStatus.error, errorMessage: e.toString()),
@@ -55,8 +77,19 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
     emit(state.copyWith(status: ExpenseStatus.loading));
     try {
       await expenseRepository.deleteExpense(event.id);
-      final expense = await expenseRepository.getExpenses();
-      emit(state.copyWith(status: ExpenseStatus.loaded, expenses: expense));
+      final expenses = await expenseRepository.getExpenses();
+      final totalAmount = _calculateTotalAmount(expenses);
+      final totalExpenseCount = _calculateTotalExpenseCount(expenses);
+      final categoryTotals = _calculateCategoryTotals(expenses);
+      emit(
+        state.copyWith(
+          status: ExpenseStatus.loaded,
+          expenses: expenses,
+          totalAmount: totalAmount,
+          totalExpenseCount: totalExpenseCount,
+          categoryTotals: categoryTotals,
+        ),
+      );
     } catch (e) {
       emit(
         state.copyWith(status: ExpenseStatus.error, errorMessage: e.toString()),
@@ -71,8 +104,19 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
     emit(state.copyWith(status: ExpenseStatus.loading));
     try {
       await expenseRepository.updateExpense(event.expense);
-      final expense = await expenseRepository.getExpenses();
-      emit(state.copyWith(status: ExpenseStatus.loaded, expenses: expense));
+      final expenses = await expenseRepository.getExpenses();
+      final totalAmount = _calculateTotalAmount(expenses);
+      final totalExpenseCount = _calculateTotalExpenseCount(expenses);
+      final categoryTotals = _calculateCategoryTotals(expenses);
+      emit(
+        state.copyWith(
+          status: ExpenseStatus.loaded,
+          expenses: expenses,
+          totalAmount: totalAmount,
+          totalExpenseCount: totalExpenseCount,
+          categoryTotals: categoryTotals,
+        ),
+      );
     } catch (e) {
       emit(
         state.copyWith(status: ExpenseStatus.error, errorMessage: e.toString()),
@@ -134,5 +178,28 @@ class ExpenseBloc extends Bloc<ExpenseEvent, ExpenseState> {
         state.copyWith(status: ExpenseStatus.error, errorMessage: e.toString()),
       );
     }
+  }
+
+  double _calculateTotalAmount(List<Expense> expenses) {
+    double totalAmount = 0.0;
+
+    for (final expense in expenses) {
+      totalAmount += expense.amount;
+    }
+
+    return totalAmount;
+  }
+
+  int _calculateTotalExpenseCount(List<Expense> expenses) {
+    return expenses.length;
+  }
+
+  Map<String, double> _calculateCategoryTotals(List<Expense> expenses) {
+    Map<String, double> categoryTotal = {};
+    for (var expense in expenses) {
+      categoryTotal[expense.category] =
+          categoryTotal[expense.category] ?? 0 + expense.amount;
+    }
+    return categoryTotal;
   }
 }
